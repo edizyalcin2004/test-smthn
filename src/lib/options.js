@@ -49,6 +49,14 @@ export function problem(groups, selected) {
   return null;
 }
 
+// Founder 12-07: the API only sends choices that can change the price. When
+// nothing is left to ask, the item goes straight into the basket, priced on
+// the reference tree with no choices.
+export function directOptions(tree) {
+  if (tree?.status !== 'configurable' || tree.groups?.length || !tree.reference_platform) return null;
+  return { platform_id: tree.reference_platform.id, choices: [], summary: '' };
+}
+
 export function summary(groups, selected) {
   return visibleGroups(groups, selected)
     .flatMap((g) => g.options.filter((o) => selected.includes(o.id)).map((o) => o.name))

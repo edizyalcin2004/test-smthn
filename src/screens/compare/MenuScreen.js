@@ -19,6 +19,7 @@ import { FoodArt, Mascot, foodType } from '../../components/Art';
 import { Icon } from '../../components/icons';
 import { getMenu, getItemOptions } from '../../api/client';
 import OptionSheet from '../../components/OptionSheet';
+import { directOptions } from '../../lib/options';
 import { useCompare } from '../CompareScreen';
 
 const SPY_OFFSET = 80;  // px below the chips where a section counts as "current"
@@ -57,7 +58,9 @@ export default function MenuScreen({ route, navigation }) {
     } catch { tree = { status: 'options_unavailable' }; }
     if (!mounted.current) return;
     setBusyId(null);
-    if (tree.status === 'configurable' && tree.groups?.length) setSheet({ item: it, tree });
+    const direct = directOptions(tree);
+    if (direct) setQty(it, 1, direct);
+    else if (tree.status === 'configurable' && tree.groups?.length) setSheet({ item: it, tree });
     else if (tree.status === 'no_options') setQty(it, 1, null);
     else Alert.alert('Seçenekler doğrulanamıyor', 'Bu ürünün güncel seçenekleri doğrulanamadığı için toplam fiyatını karşılaştıramıyoruz. Lütfen başka bir ürün seç veya daha sonra tekrar dene.');
   }, [setQty]);

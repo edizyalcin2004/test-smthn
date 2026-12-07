@@ -17,6 +17,8 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import HubScreen     from './src/screens/HubScreen';
+import RestaurantsScreen from './src/screens/RestaurantsScreen';
+import DrugstoresScreen from './src/screens/DrugstoresScreen';
 import CompareScreen from './src/screens/CompareScreen';
 import BudgetScreen  from './src/screens/BudgetScreen';
 import DealsScreen   from './src/screens/DealsScreen';
@@ -29,8 +31,19 @@ import OrderCheck from './src/components/OrderCheck';
 SplashScreen.preventAutoHideAsync();
 
 const Tab = createBottomTabNavigator();
+const HubStack = createNativeStackNavigator();
 const AccountStack = createNativeStackNavigator();
 const navigationRef = createNavigationContainerRef();
+
+function HubStackScreen() {
+  return (
+    <HubStack.Navigator screenOptions={{ headerShown: false }}>
+      <HubStack.Screen name="HubHome" component={HubScreen} />
+      <HubStack.Screen name="Restaurants" component={RestaurantsScreen} />
+      <HubStack.Screen name="Drugstores" component={DrugstoresScreen} />
+    </HubStack.Navigator>
+  );
+}
 
 // Account tab hosts a stack so the privacy notice can be pushed from Account.
 function AccountStackScreen() {
@@ -71,11 +84,9 @@ export default function App() {
             tabBar={(props) => <TabBar {...props} />}
             screenOptions={{ headerShown: false }}
           >
-            {/* Doybi design order (2026-10-25): Keşfet (Hub) first and home,
-                then Karşılaştır, Fırsatlar, Tasarruf, Hesabım. */}
-            <Tab.Screen name="Hub"     component={HubScreen} />
             <Tab.Screen name="Compare" component={CompareScreen} />
             <Tab.Screen name="Deals"   component={DealsScreen} />
+            <Tab.Screen name="Hub"     component={HubStackScreen} />
             <Tab.Screen name="Budget"  component={BudgetScreen} />
             <Tab.Screen name="Account" component={AccountStackScreen} />
           </Tab.Navigator>

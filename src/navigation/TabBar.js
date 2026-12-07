@@ -13,7 +13,7 @@ const TAB_ICONS = {
 };
 // Doybi design labels (Turkish), by route name.
 const TAB_LABELS = {
-  Hub:     'Keşfet',
+  Hub:     'Hub',
   Compare: 'Karşılaştır',
   Deals:   'Fırsatlar',
   Budget:  'Tasarruf',
@@ -62,7 +62,9 @@ export default function TabBar({ state, descriptors, navigation, insets }) {
 
           const onPress = () => {
             const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-            if (!isFocused && !event.defaultPrevented) {
+            if (route.name === 'Hub' && !event.defaultPrevented) {
+              navigation.navigate('Hub', { screen: 'HubHome' });
+            } else if (!isFocused && !event.defaultPrevented) {
               navigation.navigate({ name: route.name, merge: true });
             }
           };

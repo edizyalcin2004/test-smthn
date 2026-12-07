@@ -3,6 +3,8 @@
 // and still-onboarding ones), most-covered first. Search and the food chips
 // filter client-side. Food art is our own generic illustration, never a
 // restaurant's product photo; no ratings are shown because none exist.
+import SourcePhoto from '../../components/SourcePhoto';
+import { restaurantImage } from '../../lib/sourceImages';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { View, Text, TextInput, Pressable, ActivityIndicator, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
 import { PressScale, Reveal } from '../../lib/motion';
@@ -147,7 +149,7 @@ export default function SearchScreen({ navigation, route }) {
                 accessibilityRole="button"
                 accessibilityLabel={`${r.name}, ${r.platformCount} platform`}
               >
-                <FoodArt type={r.food} size={cardW} height={Math.round(cardW * 0.62)} round={false} radius={0} />
+                <SourcePhoto uri={restaurantImage(r)} label={r.name} width={cardW} height={Math.round(cardW * 0.62)} radius={0} />
                 <View style={s.cardBody}>
                   <Text style={s.cardName} numberOfLines={1}>{r.name}</Text>
                   <View style={s.cardFoot}>

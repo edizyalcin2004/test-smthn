@@ -1,7 +1,7 @@
 // Single shared API client for the Pryce backend. All compare-flow network
 // traffic goes through here — no inline fetch() in screens.
 
-export const API_BASE_URL = 'https://pryce-backend-production.up.railway.app';
+export const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || 'https://pryce-backend-production.up.railway.app';
 
 const DEFAULT_TIMEOUT_MS = 12000;
 
@@ -132,3 +132,6 @@ export function getSpecialDeals() {
 export function postOrderFeedback(body) {
   return request('/order-feedback', { method: 'POST', body });
 }
+
+// Existing public comparison API; store membership prices stay separate.
+export const getDrugstoreComparison = () => request('/drugstore/compare');

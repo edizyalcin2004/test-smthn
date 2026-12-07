@@ -4,6 +4,9 @@
 // The bottom bar goes to the Basket review screen — comparing happens there.
 // Verified option trees configure the first item; subsequent additions reuse
 // that configuration. Unknown option data never falls back to a base-price comparison.
+import { menuSections } from '../../lib/menuSections';
+import SourcePhoto from '../../components/SourcePhoto';
+import { restaurantImage } from '../../lib/sourceImages';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   View, Text, Pressable, ScrollView, ActivityIndicator, StyleSheet, Alert, useWindowDimensions,
@@ -16,6 +19,7 @@ import { FoodArt, Mascot, foodType } from '../../components/Art';
 import { Icon } from '../../components/icons';
 import { getMenu, getItemOptions } from '../../api/client';
 import OptionSheet from '../../components/OptionSheet';
+import { directOptions } from '../../lib/options';
 import { useCompare } from '../CompareScreen';
 
 const SPY_OFFSET = 80;  // px below the chips where a section counts as "current"
@@ -54,7 +58,9 @@ export default function MenuScreen({ route, navigation }) {
     } catch { tree = { status: 'options_unavailable' }; }
     if (!mounted.current) return;
     setBusyId(null);
-    if (tree.status === 'configurable' && tree.groups?.length) setSheet({ item: it, tree });
+    const direct = directOptions(tree);
+    if (direct) setQty(it, 1, direct);
+    else if (tree.status === 'configurable' && tree.groups?.length) setSheet({ item: it, tree });
     else if (tree.status === 'no_options') setQty(it, 1, null);
     else Alert.alert('Seçenekler doğrulanamıyor', 'Bu ürünün güncel seçenekleri doğrulanamadığı için toplam fiyatını karşılaştıramıyoruz. Lütfen başka bir ürün seç veya daha sonra tekrar dene.');
   }, [setQty]);
@@ -74,17 +80,7 @@ export default function MenuScreen({ route, navigation }) {
   }, [restaurant]);
   useEffect(() => { load(); }, [load]);
 
-  // One section per real category, in backend order.
-  const sections = useMemo(() => {
-    const order = [];
-    const byCat = new Map();
-    for (const it of items) {
-      const c = it.category || 'Diğer';
-      if (!byCat.has(c)) { byCat.set(c, []); order.push(c); }
-      byCat.get(c).push(it);
-    }
-    return order.map((c) => ({ cat: c, items: byCat.get(c) }));
-  }, [items]);
+  const sections = useMemo(() => menuSections(items), [items]);
   useEffect(() => { if (sections.length && !tab) setTab(sections[0].cat); }, [sections, tab]);
 
   // scroll-spy plumbing
@@ -157,7 +153,7 @@ export default function MenuScreen({ route, navigation }) {
           contentContainerStyle={{ paddingBottom: count ? 170 : 110 }}
         >
           <View style={s.top}>
-            <FoodArt type={art} size={bannerW} height={Math.round(bannerW * 0.36)} round={false} radius={20} />
+            <SourcePhoto uri={restaurantImage(restaurant)} label={restaurant?.name} width={bannerW} height={Math.round(bannerW * 0.36)} radius={20} />
             <View style={s.nameRow}>
               <Title accent="Menünü seç." style={s.name}>{restaurant?.name ?? 'Menü'}</Title>
               {count > 0 ? <View style={s.countPill}><Text style={s.countPillText}>{count} ürün</Text></View> : null}
@@ -180,13 +176,8 @@ export default function MenuScreen({ route, navigation }) {
                   const qty = basket[it.id]?.qty ?? 0;
                   return (
                     <View key={String(it.id)} style={s.item}>
-                      <View style={s.itemMeta}>
-                        <Text style={s.itemName} numberOfLines={2}>{it.name}</Text>
-                        {it.price != null ? <Text style={s.itemPrice}>{money(it.price)}</Text> : null}
-                        {basket[it.id]?.options?.summary ? <Text style={s.itemOpts} numberOfLines={2}>{basket[it.id].options.summary}</Text> : null}
-                      </View>
                       <View style={s.thumb}>
-                        <FoodArt type={foodType(`${it.name} ${it.category ?? ''}`, art)} size={96} round={false} radius={14} />
+                        <SourcePhoto uri={it.image_url} label={it.name} width={96} radius={14} fit="contain" />
                         {qty > 0 ? (
                           <Reveal style={s.stepper}>
                             <Pressable hitSlop={6} onPress={() => setQty(it, qty - 1)} style={s.stepBtn} accessibilityLabel={`${it.name} azalt`}><Icon name="minus" s={16} c={T.ink} /></Pressable>
@@ -198,6 +189,11 @@ export default function MenuScreen({ route, navigation }) {
                             {busyId === it.id ? <ActivityIndicator color="#fff" size="small" /> : <Icon name="plus" s={20} c="#fff" sw={2.2} />}
                           </Pressable>
                         )}
+                      </View>
+                      <View style={s.itemMeta}>
+                        <Text style={s.itemName} numberOfLines={2}>{it.name}</Text>
+                        {it.price != null ? <Text style={s.itemPrice}>{money(it.price)}</Text> : null}
+                        {basket[it.id]?.options?.summary ? <Text style={s.itemOpts} numberOfLines={2}>{basket[it.id].options.summary}</Text> : null}
                       </View>
                     </View>
                   );

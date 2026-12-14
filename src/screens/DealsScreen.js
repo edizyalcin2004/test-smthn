@@ -222,7 +222,7 @@ function SpecialMenusView({ bundles, onCodes }) {
         <Text style={s.stateTitle}>Şu an özel menü yok.</Text>
         <Text style={s.stateText}>Restoranlar platforma özel menü eklediğinde burada göreceksin.</Text>
         <PrimaryButton onPress={onCodes} bg={T.white} fg={T.ink} style={[s.stateBtn, s.ghost]}>Kodlara göz at</PrimaryButton>
-        <Pressable onPress={() => navigation.navigate('Compare')} style={{ marginTop: 14 }}><Text style={s.link}>Restoranları keşfet</Text></Pressable>
+        <Pressable onPress={() => navigation.navigate('Hub', { screen: 'Restaurants' })} style={{ marginTop: 14 }}><Text style={s.link}>Restoranları keşfet</Text></Pressable>
       </View>
     );
   }

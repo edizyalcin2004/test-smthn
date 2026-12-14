@@ -30,3 +30,32 @@ export function compareDrugstoreBasket(items, quantities, memberships = [], now 
   }).sort((a, b) => Number(b.complete) - Number(a.complete) || (a.cents ?? Infinity) - (b.cents ?? Infinity) || a.name.localeCompare(b.name));
   return { lines, splitComplete, splitCents: splitComplete ? lines.reduce((total, line) => total + line.best.cents * line.qty, 0) : null, stores };
 }
+
+// Per-store prices for one product card (UX review #3). Only fresh, in-stock
+// offers are listed; the "best" flag appears only when 2+ stores have a price
+// and that store is the strict minimum (ties and single-store items get none).
+// cardCents: a cheaper member price the user could unlock with that store's card.
+export function productOffers(item, memberships = [], now = Date.now()) {
+  const rows = [];
+  for (const offer of item?.offers || []) {
+    const price = eligiblePrice(offer, memberships, now);
+    if (!price) continue;
+    const card = !memberships.includes(offer.store) && positive(offer.member_price) && Math.round(offer.member_price * 100) < price.cents
+      ? eligiblePrice(offer, [offer.store], now) : null;
+    rows.push({ ...offer, ...price, name: STORE_NAMES[offer.store] || offer.store, cardCents: card?.member ? card.cents : null });
+  }
+  rows.sort((a, b) => a.cents - b.cents || a.name.localeCompare(b.name));
+  if (rows.length > 1 && rows[0].cents < rows[1].cents) rows[0] = { ...rows[0], best: true };
+  return rows;
+}
+
+// Whole-basket cards for the swipe view (UX review #5): complete stores ranked
+// by total; "best" only when 2+ stores can price the full basket and one is the
+// strict minimum. Incomplete stores follow and never get a badge.
+export function basketCards(comparison) {
+  const stores = comparison?.stores || [];
+  const complete = stores.filter((s) => s.complete);
+  const min = complete.length ? Math.min(...complete.map((s) => s.cents)) : null;
+  const atMin = complete.filter((s) => s.cents === min).length;
+  return stores.map((s) => ({ ...s, best: complete.length > 1 && atMin === 1 && s.complete && s.cents === min }));
+}

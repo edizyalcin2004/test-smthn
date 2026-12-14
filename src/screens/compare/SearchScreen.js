@@ -9,7 +9,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { View, Text, TextInput, Pressable, ActivityIndicator, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
 import { PressScale, Reveal } from '../../lib/motion';
 import { T, font } from '../../theme/tokens';
-import { Screen, Chip, Title, PrimaryButton } from '../../components/ui';
+import { Screen, Chip, Title, PrimaryButton, Header } from '../../components/ui';
 import { Icon } from '../../components/icons';
 import { FoodArt, Mascot, foodType } from '../../components/Art';
 import { getRestaurants } from '../../api/client';
@@ -91,6 +91,7 @@ export default function SearchScreen({ navigation, route }) {
 
   return (
     <Screen>
+      <Header title="Restoran ara" back onBack={() => navigation.navigate('Hub', { screen: 'Restaurants' })} />
       <View style={s.head}>
         <Title accent="bulalım.">Bir lezzet</Title>
         <Text style={s.lead}>Restoranını seç, platform fiyatlarını karşılaştır.</Text>

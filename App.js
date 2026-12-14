@@ -19,10 +19,13 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HubScreen     from './src/screens/HubScreen';
 import RestaurantsScreen from './src/screens/RestaurantsScreen';
 import DrugstoresScreen from './src/screens/DrugstoresScreen';
-import CompareScreen from './src/screens/CompareScreen';
+import CompareScreen, { CompareProvider } from './src/screens/CompareScreen';
 import BudgetScreen  from './src/screens/BudgetScreen';
 import DealsScreen   from './src/screens/DealsScreen';
 import AccountScreen from './src/screens/AccountScreen';
+import BasketHomeScreen from './src/screens/BasketHomeScreen';
+import DrugstoreBasketScreen from './src/screens/DrugstoreBasketScreen';
+import { DrugstoreProvider } from './src/state/DrugstoreBasket';
 import PrivacyScreen from './src/screens/PrivacyScreen';
 import TabBar        from './src/navigation/TabBar';
 import { CodeSheetProvider } from './src/components/CodeSheet';
@@ -33,6 +36,7 @@ SplashScreen.preventAutoHideAsync();
 const Tab = createBottomTabNavigator();
 const HubStack = createNativeStackNavigator();
 const AccountStack = createNativeStackNavigator();
+const BasketStack = createNativeStackNavigator();
 const navigationRef = createNavigationContainerRef();
 
 function HubStackScreen() {
@@ -51,7 +55,18 @@ function AccountStackScreen() {
     <AccountStack.Navigator screenOptions={{ headerShown: false }}>
       <AccountStack.Screen name="AccountHome" component={AccountScreen} />
       <AccountStack.Screen name="Privacy" component={PrivacyScreen} />
+      <AccountStack.Screen name="Budget" component={BudgetScreen} />
     </AccountStack.Navigator>
+  );
+}
+
+// Sepetim tab: chooser for the food and cosmetics baskets (UX review).
+function BasketStackScreen() {
+  return (
+    <BasketStack.Navigator screenOptions={{ headerShown: false }}>
+      <BasketStack.Screen name="BasketHome" component={BasketHomeScreen} />
+      <BasketStack.Screen name="DrugstoreBasket" component={DrugstoreBasketScreen} />
+    </BasketStack.Navigator>
   );
 }
 
@@ -78,20 +93,23 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <NavigationContainer ref={navigationRef}>
+        <CompareProvider><DrugstoreProvider>
         <CodeSheetProvider navigationRef={navigationRef}>
           <Tab.Navigator
             initialRouteName="Hub"
             tabBar={(props) => <TabBar {...props} />}
             screenOptions={{ headerShown: false }}
           >
-            <Tab.Screen name="Compare" component={CompareScreen} />
-            <Tab.Screen name="Deals"   component={DealsScreen} />
+            {/* Compare = food flow, entered from Hub; hidden from the bar (UX review #2). */}
             <Tab.Screen name="Hub"     component={HubStackScreen} />
-            <Tab.Screen name="Budget"  component={BudgetScreen} />
+            <Tab.Screen name="Deals"   component={DealsScreen} />
+            <Tab.Screen name="Basket"  component={BasketStackScreen} />
             <Tab.Screen name="Account" component={AccountStackScreen} />
+            <Tab.Screen name="Compare" component={CompareScreen} />
           </Tab.Navigator>
           <OrderCheck />
         </CodeSheetProvider>
+        </DrugstoreProvider></CompareProvider>
       </NavigationContainer>
       <StatusBar style="dark" />
     </SafeAreaProvider>

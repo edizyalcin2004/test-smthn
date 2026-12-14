@@ -33,7 +33,7 @@ function CareArt() {
 
 export default function HubScreen({ navigation }) {
   return <Screen contentStyle={s.page}>
-    <View style={s.brand}><Text style={s.wordmark}>doybi<Text style={s.dot}>.</Text></Text><Text style={s.eyebrow}>SENİN SEÇİMİN</Text></View>
+    <View style={s.brand}><Text style={s.wordmark}>doybi<Text style={s.dot}>.</Text></Text></View>
     <View style={s.intro}>
       <Title accent="başlayalım?">Nereden</Title>
       <Text style={s.lead}>Yemekte de bakımda da,{'\n'}aynı ürün için daha fazlasını ödeme.</Text>

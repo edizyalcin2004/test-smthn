@@ -32,3 +32,24 @@ test('menus lead, drinks follow, source item order is stable inside categories',
   assert.deepEqual(sections.map(s => s.cat), ['Coca-Cola Fırsat Menüleri', 'Menüler', 'Burgerler', 'Tatlılar', 'İçecekler']);
   assert.deepEqual(sections[1].items.map(i => i.id), [4, 6]);
 });
+test('product cards list fresh store prices; best badge only for a strict minimum across 2+ stores', async () => {
+  const { productOffers } = await load('drugstoreBasket');
+  const item = { offers: [offer('gratis', 30, { member_price: 25 }), offer('rossmann', 40), offer('watsons', 20, { in_stock: false })] };
+  const rows = productOffers(item, [], now);
+  assert.deepEqual(rows.map((r) => r.store), ['gratis', 'rossmann']);
+  assert.equal(rows[0].best, true); assert.equal(rows[1].best, undefined);
+  assert.equal(rows[0].cardCents, 2500);
+  const carded = productOffers(item, ['gratis'], now);
+  assert.equal(carded[0].cents, 2500); assert.equal(carded[0].cardCents, null);
+  assert.equal(productOffers({ offers: [offer('gratis', 10)] }, [], now)[0].best, undefined);
+  assert.equal(productOffers({ offers: [offer('gratis', 10), offer('rossmann', 10)] }, [], now).some((r) => r.best), false);
+});
+test('basket cards: best only when 2+ complete stores and a strict minimum', async () => {
+  const { basketCards } = await load('drugstoreBasket');
+  const items = [{ barcode: '1', offers: [offer('gratis', 10), offer('rossmann', 20)] }];
+  const cards = basketCards(compareDrugstoreBasket(items, { 1: 1 }, [], now));
+  assert.equal(cards[0].store, 'gratis'); assert.equal(cards[0].best, true);
+  assert.equal(cards.filter((c) => c.best).length, 1);
+  const solo = basketCards(compareDrugstoreBasket([{ barcode: '1', offers: [offer('gratis', 10)] }], { 1: 1 }, [], now));
+  assert.equal(solo.some((c) => c.best), false);
+});

@@ -205,6 +205,11 @@ export function TabIcon({ name, active }) {
             <Path d="M12.4 3.6H6.2A2.2 2.2 0 004 5.8V12a2 2 0 00.6 1.4l7 7a2 2 0 002.8 0l5.6-5.6a2 2 0 000-2.8l-7-7a2 2 0 00-1.6-.6z" />
             <Circle cx="8" cy="8" r="1.3" fill={c} stroke="none" />
           </>);
+    case 'basket':
+      return wrap(<>
+        <Path d="M5 9h14l-1.1 9.2a2 2 0 01-2 1.8H8.1a2 2 0 01-2-1.8L5 9z" />
+        <Path d="M8.6 9l2-5M15.4 9l-2-5M3.5 9h17" fill="none" stroke={c} strokeWidth={sw} />
+      </>);
     case 'account':
       return wrap(active
         ? <>

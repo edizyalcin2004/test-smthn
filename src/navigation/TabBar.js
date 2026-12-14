@@ -2,25 +2,28 @@ import { useRef } from 'react';
 import { View, Text, Pressable, Animated, StyleSheet, Platform } from 'react-native';
 import { T, font } from '../theme/tokens';
 import { TabIcon } from '../components/icons';
+import { useCompare } from '../screens/CompareScreen';
+import { useDrugstore } from '../state/DrugstoreBasket';
 
 // route name -> design tab-icon glyph
+// UX review #2: Compare (food flow) is entered from the Hub, so it has no tab;
+// Tasarruf lives inside Hesabım. Sepetim holds both baskets.
+const HIDDEN = new Set(['Compare']);
 const TAB_ICONS = {
   Hub:     'home',
-  Compare: 'compare',
-  Budget:  'budget',
   Deals:   'deals',
+  Basket:  'basket',
   Account: 'account',
 };
 // Doybi design labels (Turkish), by route name.
 const TAB_LABELS = {
-  Hub:     'Keşfet',
-  Compare: 'Karşılaştır',
+  Hub:     'Hub',
   Deals:   'Fırsatlar',
-  Budget:  'Tasarruf',
+  Basket:  'Sepetim',
   Account: 'Hesabım',
 };
 
-function TabItem({ route, isFocused, descriptor, onPress, onLongPress }) {
+function TabItem({ route, isFocused, descriptor, onPress, onLongPress, badge }) {
   const scale = useRef(new Animated.Value(1)).current;
   const { options } = descriptor;
   const label = options.tabBarLabel ?? TAB_LABELS[route.name] ?? options.title ?? route.name;
@@ -43,7 +46,10 @@ function TabItem({ route, isFocused, descriptor, onPress, onLongPress }) {
       style={s.pressable}
     >
       <Animated.View style={[s.item, { transform: [{ scale }] }]}>
-        <TabIcon name={iconName} active={isFocused} />
+        <View>
+          <TabIcon name={iconName} active={isFocused} />
+          {badge > 0 && <View style={s.badge}><Text style={s.badgeText}>{badge > 99 ? '99+' : badge}</Text></View>}
+        </View>
         <Text style={[s.label, isFocused ? s.labelActive : s.labelInactive]} numberOfLines={1}>
           {label}
         </Text>
@@ -53,16 +59,26 @@ function TabItem({ route, isFocused, descriptor, onPress, onLongPress }) {
 }
 
 export default function TabBar({ state, descriptors, navigation, insets }) {
+  const { basket } = useCompare();
+  const { count: careCount } = useDrugstore();
+  const basketCount = Object.values(basket).reduce((n, line) => n + line.qty, 0) + careCount;
+  // The food flow (hidden Compare tab) is part of the Hub journey.
+  const activeName = HIDDEN.has(state.routes[state.index]?.name) ? 'Hub' : state.routes[state.index]?.name;
   return (
     <View style={[s.outer, { paddingBottom: Math.max(insets.bottom, 10) }]}>
       <View style={s.pill}>
-        {state.routes.map((route, index) => {
-          const isFocused = state.index === index;
+        {state.routes.map((route) => {
+          if (HIDDEN.has(route.name)) return null;
+          const isFocused = activeName === route.name;
           const descriptor = descriptors[route.key];
 
           const onPress = () => {
             const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-            if (!isFocused && !event.defaultPrevented) {
+            if (route.name === 'Hub' && !event.defaultPrevented) {
+              navigation.navigate('Hub', { screen: 'HubHome' });
+            } else if (route.name === 'Basket' && !event.defaultPrevented) {
+              navigation.navigate('Basket', { screen: 'BasketHome' });
+            } else if (!isFocused && !event.defaultPrevented) {
               navigation.navigate({ name: route.name, merge: true });
             }
           };
@@ -76,6 +92,7 @@ export default function TabBar({ state, descriptors, navigation, insets }) {
               descriptor={descriptor}
               onPress={onPress}
               onLongPress={onLongPress}
+              badge={route.name === 'Basket' ? basketCount : 0}
             />
           );
         })}
@@ -110,4 +127,6 @@ const s = StyleSheet.create({
   label: { fontSize: 10.5, marginTop: 1 },
   labelActive: { fontFamily: font.semibold, color: '#fff' },
   labelInactive: { fontFamily: font.medium, color: '#AEBBC2' },
+  badge: { position: 'absolute', top: -5, right: -10, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: T.yellow, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: T.navy },
+  badgeText: { fontFamily: font.extrabold, fontSize: 9.5, color: T.navy },
 });

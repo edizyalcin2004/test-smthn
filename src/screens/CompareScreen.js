@@ -15,7 +15,8 @@ const Stack = createNativeStackNavigator();
 const CompareContext = createContext(null);
 export const useCompare = () => useContext(CompareContext);
 
-export default function CompareScreen() {
+// Provider sits at app level so the Sepetim tab can show the food basket.
+export function CompareProvider({ children }) {
   const [restaurant, setRestaurantState] = useState(null);
   const [basket, setBasket]               = useState({}); // { [itemId]: { item, qty } }
   const [results, setResults]             = useState(null);
@@ -52,12 +53,18 @@ export default function CompareScreen() {
 
   return (
     <CompareContext.Provider value={{ restaurant, setRestaurant, basket, setQty, clearBasket, results, setResults, compareId, setCompareId }}>
-      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
-        <Stack.Screen name="Search"  component={SearchScreen} />
-        <Stack.Screen name="Menu"    component={MenuScreen} />
-        <Stack.Screen name="Basket"  component={BasketScreen} />
-        <Stack.Screen name="Results" component={ResultsScreen} />
-      </Stack.Navigator>
+      {children}
     </CompareContext.Provider>
+  );
+}
+
+export default function CompareScreen() {
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+      <Stack.Screen name="Search"  component={SearchScreen} />
+      <Stack.Screen name="Menu"    component={MenuScreen} />
+      <Stack.Screen name="Basket"  component={BasketScreen} />
+      <Stack.Screen name="Results" component={ResultsScreen} />
+    </Stack.Navigator>
   );
 }

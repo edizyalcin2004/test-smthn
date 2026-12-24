@@ -8,7 +8,7 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Svg, { Path, Circle, Line } from 'react-native-svg';
 import { T, font, money, serif } from '../theme/tokens';
-import { Screen, Title, PrimaryButton } from '../components/ui';
+import { Screen, Title, PrimaryButton, Header } from '../components/ui';
 import { Icon } from '../components/icons';
 import { FoodArt, Mascot, foodType } from '../components/Art';
 import { loadOrders } from '../lib/orders';
@@ -45,6 +45,7 @@ export default function BudgetScreen({ navigation }) {
 
   return (
     <Screen>
+      <Header title="Tasarrufum" back onBack={() => navigation.goBack()} />
       <View style={s.head}>
         <Title accent="birikir.">İyi seçimler</Title>
         <Text style={s.lead}>Onayladığın siparişlerin özeti. Yalnızca bu telefonda tutulur.</Text>
@@ -124,7 +125,7 @@ export default function BudgetScreen({ navigation }) {
       </View>
 
       <View style={s.section}>
-        <PrimaryButton onPress={() => navigation.navigate('Compare')}>Yeni bir sepet karşılaştır</PrimaryButton>
+        <PrimaryButton onPress={() => navigation.navigate('Hub', { screen: 'Restaurants' })}>Yeni bir sepet karşılaştır</PrimaryButton>
       </View>
     </Screen>
   );
@@ -142,11 +143,12 @@ function Tile({ n, label }) {
 function EmptyBudget({ navigation }) {
   return (
     <Screen>
+      <Header title="Tasarrufum" back onBack={() => navigation.goBack()} />
       <View style={s.empty}>
         <Mascot pose="empty-basket" size={190} />
         <Title accent="senden gelsin." style={s.emptyTitle}>İlk güzel fark</Title>
         <Text style={s.emptyText}>Siparişini tamamlayıp ödediğin tutarı onayladığında tasarrufun burada birikir.</Text>
-        <PrimaryButton onPress={() => navigation.navigate('Compare')} style={s.emptyBtn}>Karşılaştırmaya başla</PrimaryButton>
+        <PrimaryButton onPress={() => navigation.navigate('Hub', { screen: 'Restaurants' })} style={s.emptyBtn}>Karşılaştırmaya başla</PrimaryButton>
         <View style={s.note}>
           <Icon name="help" s={15} c={T.sub} />
           <Text style={s.noteText}>Henüz onaylanmış sipariş yok. Tahmini tasarrufu gerçekleşmiş gibi göstermiyoruz.</Text>

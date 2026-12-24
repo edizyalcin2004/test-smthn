@@ -5,6 +5,7 @@
 //                  platform, single price. The only comparison shown is the
 //                  backend's own `elsewhere` list (the same menu matched on
 //                  another platform); without it there is no "cheaper" claim.
+import SourcePhoto from '../components/SourcePhoto';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { View, Text, Pressable, ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Linking, Alert, useWindowDimensions } from 'react-native';
 import { PressScale, Reveal } from '../lib/motion';
@@ -221,7 +222,7 @@ function SpecialMenusView({ bundles, onCodes }) {
         <Text style={s.stateTitle}>Şu an özel menü yok.</Text>
         <Text style={s.stateText}>Restoranlar platforma özel menü eklediğinde burada göreceksin.</Text>
         <PrimaryButton onPress={onCodes} bg={T.white} fg={T.ink} style={[s.stateBtn, s.ghost]}>Kodlara göz at</PrimaryButton>
-        <Pressable onPress={() => navigation.navigate('Compare')} style={{ marginTop: 14 }}><Text style={s.link}>Restoranları keşfet</Text></Pressable>
+        <Pressable onPress={() => navigation.navigate('Hub', { screen: 'Restaurants' })} style={{ marginTop: 14 }}><Text style={s.link}>Restoranları keşfet</Text></Pressable>
       </View>
     );
   }
@@ -250,7 +251,7 @@ function BundleCard({ b, artW }) {
   };
   return (
     <View style={s.bundle}>
-      <FoodArt type={foodType(`${b.name} ${b.restaurant_name}`)} size={artW} height={Math.round(artW * 0.42)} round={false} radius={16} />
+      <SourcePhoto uri={b.image_url} label={b.name} width={artW} height={Math.round(artW * 0.42)} radius={16} />
       <Text style={s.bundleEyebrow} numberOfLines={1}>{String(b.restaurant_name).toLocaleUpperCase('tr-TR')} · ÖZEL MENÜ</Text>
       <View style={s.bundleRow}>
         <Text style={s.bundleName}>{b.name}</Text>

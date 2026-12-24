@@ -21,7 +21,7 @@ export default function AccountScreen({ navigation }) {
   const [orders, setOrders] = useState([]);
   useFocusEffect(useCallback(() => { loadOrders().then(setOrders); }, []));
   const sv = summarize(orders, Date.now());
-  const toBudget = () => navigation.getParent()?.navigate('Budget');
+  const toBudget = () => navigation.navigate('Budget');
 
   const rows = [
     { icon: 'bag', title: 'Sipariş geçmişi', sub: sv.count ? `${sv.count} onaylı sipariş · ${money(Math.round(sv.total))} tasarruf` : 'Henüz onaylı sipariş yok', onPress: toBudget },

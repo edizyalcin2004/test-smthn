@@ -8,7 +8,7 @@ import { T, font } from '../theme/tokens';
 import { Header } from '../components/ui';
 import SourcePhoto from '../components/SourcePhoto';
 import { Icon } from '../components/icons';
-import { compareDrugstoreBasket, basketCards, STORE_NAMES } from '../lib/drugstoreBasket';
+import { compareDrugstoreBasket, basketCards, cardNote, STORE_NAMES } from '../lib/drugstoreBasket';
 import { useDrugstore } from '../state/DrugstoreBasket';
 import { tl, Quantity } from './DrugstoresScreen';
 
@@ -32,6 +32,7 @@ function StoreCard({ card, rank, width }) {
     {card.complete ? <Text style={[s.total, card.best && s.totalBest]}>{tl(card.cents)}</Text>
       : <><Text style={s.incomplete}>Sepet tamamlanamıyor</Text><Text style={s.rowMeta}>{card.missing.length} üründe güncel / stokta fiyat yok</Text></>}
     <Text style={s.totalLabel}>{card.complete ? 'Sepet toplamı' : 'Bu mağazada eksik ürün var'}</Text>
+    {cardNote(card.store) && card.rows.some((line) => line.offer) && <Text style={s.cardNote}>Bu fiyatlar için {cardNote(card.store)}</Text>}
     <View style={s.rows}>
       {card.rows.map((line) => <View key={line.barcode} style={s.row}>
         <View style={s.rowText}>
@@ -105,6 +106,7 @@ const s = StyleSheet.create({
   bestTag: { backgroundColor: T.green, borderRadius: 7, paddingHorizontal: 8, paddingVertical: 3, marginLeft: 'auto' }, bestText: { fontFamily: font.extrabold, fontSize: 11, color: T.white },
   total: { fontFamily: font.extrabold, fontSize: 34, letterSpacing: -1, color: T.ink, marginTop: 12 }, totalBest: { color: T.green },
   totalLabel: { fontFamily: font.medium, fontSize: 11, color: T.sub, marginTop: 2 },
+  cardNote: { fontFamily: font.semibold, fontSize: 12, color: T.ink, marginTop: 6 },
   incomplete: { fontFamily: font.extrabold, fontSize: 20, color: T.red, marginTop: 14 },
   rows: { marginTop: 14 },
   row: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', borderTopWidth: 1, borderColor: T.line, paddingVertical: 12 },

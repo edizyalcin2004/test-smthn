@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const load = async (name) => import('data:text/javascript;base64,' + Buffer.from(readFileSync(new URL('../src/lib/' + name + '.js', import.meta.url), 'utf8')).toString('base64'));
-const { compareDrugstoreBasket, eligiblePrice } = await load('drugstoreBasket');
+const { compareDrugstoreBasket, eligiblePrice, cardNote, productOffers: offersOf } = await load('drugstoreBasket');
 const { menuSections } = await load('menuSections');
 const now = Date.parse('2026-12-07T12:00:00Z');
 const offer = (store, price, extra = {}) => ({ store, price, in_stock: true, scraped_at: '2026-12-07T10:00:00Z', ...extra });
@@ -52,4 +52,10 @@ test('basket cards: best only when 2+ complete stores and a strict minimum', asy
   assert.equal(cards.filter((c) => c.best).length, 1);
   const solo = basketCards(compareDrugstoreBasket([{ barcode: '1', offers: [offer('gratis', 10)] }], { 1: 1 }, [], now));
   assert.equal(solo.some((c) => c.best), false);
+});
+test('Watsons stays a base price that can win, and always carries the card note; other stores never do', () => {
+  const rows = offersOf({ offers: [offer('watsons', 20), offer('gratis', 30)] }, [], now);
+  assert.equal(rows[0].store, 'watsons'); assert.equal(rows[0].member, false); assert.equal(rows[0].best, true);
+  assert.equal(cardNote('watsons'), 'Watsons kart gerekebilir');
+  for (const s of ['gratis', 'rossmann', 'migros']) assert.equal(cardNote(s), null);
 });

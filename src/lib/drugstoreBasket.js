@@ -1,4 +1,8 @@
 export const STORE_NAMES = { rossmann: 'Rossmann', gratis: 'Gratis', watsons: 'Watsons', migros: 'Mion' };
+// Watsons' public pages show one price and do not say whether it needs the
+// Watsons card (founder 2026-12-24): it counts as the base price, always noted.
+export const CARD_NOTES = { watsons: 'Watsons kart gerekebilir' };
+export const cardNote = (store) => CARD_NOTES[store] || null;
 const positive = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0;
 
 // Compare only dated, in-stock offers. A member price requires that store's card.

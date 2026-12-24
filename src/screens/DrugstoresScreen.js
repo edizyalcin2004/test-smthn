@@ -10,7 +10,7 @@ import { T, font } from '../theme/tokens';
 import { Header } from '../components/ui';
 import SourcePhoto from '../components/SourcePhoto';
 import { Icon } from '../components/icons';
-import { productOffers, STORE_NAMES } from '../lib/drugstoreBasket';
+import { productOffers, cardNote, STORE_NAMES } from '../lib/drugstoreBasket';
 import { useDrugstore } from '../state/DrugstoreBasket';
 
 export const tl = (cents) => (cents / 100).toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' });
@@ -50,6 +50,7 @@ function Product({ item, qty, onChange, memberships, now }) {
           <Text style={[s.price, r.best && s.priceBest]}>{tl(r.cents)}</Text>
           {r.member && <Text style={s.priceNote}>{r.member_label || 'Kart fiyatı'}</Text>}
           {!r.member && r.cardCents != null && <Text style={s.priceNote}>Kartla {tl(r.cardCents)}</Text>}
+          {!r.member && cardNote(r.store) && <Text style={s.priceNote}>{cardNote(r.store)}</Text>}
         </View>
       </View>)}
     </View> : <Text style={s.noPrice}>Şu an güncel ve stokta fiyat yok.</Text>}

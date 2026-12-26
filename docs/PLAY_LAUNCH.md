@@ -1,5 +1,7 @@
 # Doybi on Google Play — what's ready, what Ediz clicks
 
+> 2026-12-27: the screens changed. The screenshots in `store/` show the OLD app: take new ones first.
+
 Package `com.doybi.app` (permanent). Personal developer account → Google
 requires a **closed test with ≥12 testers opted in for 14 days in a row**
 before production access
@@ -67,7 +69,7 @@ communication, or other"; answer No to everything → rated for everyone.
 
 **Target audience:** 18 and over (keeps the app out of the Families program).
 
-**Data safety** (true to `src/content/privacy.js`):
+**Data safety** (true to the Gizlilik screen, `web/app/app.js` in pryce-backend):
 - Does the app collect or share user data? **Yes, collects; does not share.**
 - Collected types:
   - App activity → **App interactions** and **In-app search history**:

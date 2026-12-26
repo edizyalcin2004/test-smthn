@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#121C3D"
+      "backgroundColor": "#0a2741"
     },
     "ios": {
       "supportsTablet": false,
@@ -58,12 +58,6 @@
       "package": "com.doybi.app",
       "versionCode": 1,
       "permissions": []
-    },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
-    "plugins": [
-      "expo-font"
-    ]
+    }
   }
 }

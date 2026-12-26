@@ -37,3 +37,8 @@ test('app.json and package.json carry the same version', () => {
   const [a, p] = ['app.json', 'package.json'].map((f) => JSON.parse(readFileSync(new URL('../' + f, import.meta.url))));
   assert.equal(a.expo.version, p.version);
 });
+
+test('the Android app asks for nothing it does not need', () => {
+  const { android } = JSON.parse(readFileSync(new URL('../app.json', import.meta.url))).expo;
+  for (const p of ['READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE', 'SYSTEM_ALERT_WINDOW']) assert.ok(android.blockedPermissions.includes('android.permission.' + p), p);
+});

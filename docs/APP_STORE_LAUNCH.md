@@ -1,5 +1,8 @@
 # Doybi on the App Store — what's ready, what Ediz clicks
 
+> 2026-12-27: the screens changed (Vitrin look, till receipt). The screenshots in `store/` and the
+> review notes below show the OLD app: take new ones before sending anything to a store.
+
 Bundle ID `com.doybi.app` (same as the Android package; permanent once the
 first build is uploaded). iPhone only (`supportsTablet: false`), so no iPad
 screenshots are needed.
@@ -50,7 +53,7 @@ screenshots are needed.
 > orders or payments and is not affiliated with any platform. Prices come from
 > public pages and refresh every two days. The app is in Turkish.
 
-**App Privacy** (true to `src/content/privacy.js`):
+**App Privacy** (true to the Gizlilik screen, `web/app/app.js` in pryce-backend):
 - Do you or your partners collect data? **Yes.**
 - Data types collected, all **Not linked to the user**, **Not used for
   tracking**:
@@ -71,10 +74,14 @@ prices read from public pages (no photos — all food art is our own).
 
 ## Known review risks, and our answer
 
-- **Guideline 5.2 (third-party brands):** no platform logos anywhere, names
-  appear as plain text, "not affiliated" line is in the description. Keep it
+- **Guideline 5.2 (third-party brands):** letter tiles, no platform logos; food
+  photos are shown since D-118, so check this before sending. The "not affiliated" line is in the description. Keep it
   that way.
-- **Guideline 4.2 (minimum functionality):** native comparison flow, option
-  sheet, codes, deals — not a web wrapper.
+- **Guideline 4.2 (minimum functionality): the main risk since 2026-12-27.**
+  The screens are Doybi's own web app inside the phone app. Apple sometimes
+  refuses apps that are "only a website". On our side: a full tool (baskets,
+  options, comparison, savings on the phone), vibration, copy, the platforms'
+  own apps, a no-internet screen. If refused, add phone-only features first
+  (price-drop notifications are the strongest), then send again.
 - **Guideline 2.3.7 (keywords):** no other brands in keywords (checked).
 - **Backend must be up during review** — Railway is always on; no action.
